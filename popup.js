@@ -199,18 +199,18 @@ function parseOverview(word, text) {
   return "";
 }
 
-// Merge the per-frame results into one answer. The blue AI Overview <mark>
-// wins whenever it's present — it's the exact span Google is claiming as
-// the definition, so there's nothing to parse or risk truncating.
+// Merge the per-frame results into one answer. A manual selection always wins
+// when present — you picked it on purpose, so it overrides Google's own
+// blue AI Overview <mark> instead of only being used as a fallback.
 function resolve(word, frames) {
-  const mark = frames.map((f) => f?.mark).filter(Boolean).sort((a, b) => b.length - a.length)[0];
-  if (mark && mark.length >= 3) {
-    return { definition: clean(mark).replace(/[;,:]\s*$/, ""), source: "ai-highlight" };
-  }
-
   const sel = frames.map((f) => f?.selection).filter(Boolean).sort((a, b) => b.length - a.length)[0];
   if (sel && sel.length >= 3 && sel.length <= 600) {
     return { definition: clean(sel).replace(/[;,:]\s*$/, ""), source: "highlight" };
+  }
+
+  const mark = frames.map((f) => f?.mark).filter(Boolean).sort((a, b) => b.length - a.length)[0];
+  if (mark && mark.length >= 3) {
+    return { definition: clean(mark).replace(/[;,:]\s*$/, ""), source: "ai-highlight" };
   }
 
   const overview = frames.map((f) => f?.overview).filter(Boolean)[0];
