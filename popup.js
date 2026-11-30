@@ -379,13 +379,19 @@ async function ankiCall(action, params) {
 async function pushToAnki() {
   const deckName = ankiDeckInput.value.trim() || "Default";
 
+  // Anki tags can't contain spaces (a space separates tags), so collapse the
+  // book name's whitespace into underscores for a single valid tag.
+  const book = bookNameInput.value.trim();
+  const tags = ["definition-harvester"];
+  if (book) tags.push(book.replace(/\s+/g, "_"));
+
   const withDef = rows.filter((r) => r.definition);
   const notes = withDef.map((r) => ({
     deckName,
     modelName: "Basic (and reversed card)",
     fields: { Front: r.word, Back: r.definition },
     options: { allowDuplicate: false, duplicateScope: "deck" },
-    tags: ["definition-harvester"],
+    tags,
   }));
 
   await ankiCall("createDeck", { deck: deckName });
