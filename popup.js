@@ -136,11 +136,15 @@ const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const QUALIFIERS = "idiom|idiomatic|slang|phrase|expression|term|proverb";
 const TRIGGERS = "meaning|definition|define";
-// A qualifier is only stripped when it sits right next to a trigger word
-// (either side), never on its own — so "british idiom" or "legal term"
-// stay intact, while "X meaning idiom" / "X idiom define" reduce to "X".
+// A qualifier before the trigger is only stripped when it sits right next to
+// it, never on its own — so "british idiom" or "legal term" stay intact,
+// while "X idiom define" reduces to "X". Once the trigger itself is matched,
+// everything after it is dropped unconditionally (not just whitelisted
+// qualifiers) — "X meaning idiom", "X meaning figurative", "X meaning verb"
+// all reduce to "X", since trailing text after an explicit trigger is always
+// a usage/part-of-speech label, never part of the word being looked up.
 const trailingPattern = new RegExp(
-  `\\s+(?:(?:${QUALIFIERS})\\s+)?(?:${TRIGGERS})(?:\\s+(?:${QUALIFIERS}))?$`,
+  `\\s+(?:(?:${QUALIFIERS})\\s+)?(?:${TRIGGERS})(?:\\s+.+)?$`,
   "i"
 );
 
